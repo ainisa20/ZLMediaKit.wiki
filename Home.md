@@ -111,8 +111,12 @@ cd ZLMediaKit
 mkdir build
 cd build
 #macOS下可能需要这样指定openss路径：cmake .. -DOPENSSL_ROOT_DIR=/usr/local/Cellar/openssl/1.0.2j/
+
+
 cmake ..
 make -j4
+
+
 在windows系统下
 
 如果你是vs2017或以上，可以在vs菜单栏中直接打开项目文件夹：
