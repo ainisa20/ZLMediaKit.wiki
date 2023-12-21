@@ -1,5 +1,3 @@
-Welcome to the ZLMediaKit wiki!
-
 1、获取代码
 请不要使用github 下载zip包的方式下载源码，务必使用git克隆ZLMediaKit的代码，因为ZLMediaKit依赖于第三方代码，zip包不会下载第三方依赖源码，你可以这样操作：
 
@@ -94,4 +92,94 @@ sudo apt-get install libavutil-dev
 sudo apt-get install ffmpeg
 centos6.*的用户可以参考该[文章](https://blog.51cto.com/mengix/2452395)
 
-macOS/ce
+macOS/centos下安装依赖库：
+
+基本安装方式跟Debian系安装差不多，安装命令分别改成brew / yum即可。但是有些库名字与Debian系不太一样，请自行查找相关资料。
+
+windows下安装依赖库
+
+安装openssl
+
+请从[网站](http://slproweb.com/products/Win32OpenSSL.html)中下载。
+
+6、构建和编译项目
+由于开启webrtc相关功能比较复杂，默认是不开启编译的，如果你对zlmediakit的webrtc功能比较感兴趣，可以参考[这里](https://github.com/ZLMediaKit/ZLMediaKit/wiki/zlm%E5%90%AF%E7%94%A8webrtc%E7%BC%96%E8%AF%91%E6%8C%87%E5%8D%97)
+
+在linux或macOS系统下,你应该这样操作：
+
+cd ZLMediaKit
+mkdir build
+cd build
+#macOS下可能需要这样指定openss路径：cmake .. -DOPENSSL_ROOT_DIR=/usr/local/Cellar/openssl/1.0.2j/
+cmake ..
+make -j4
+在windows系统下
+
+如果你是vs2017或以上，可以在vs菜单栏中直接打开项目文件夹：
+
+[文件] -> [打开] -> [文件夹] -> [选择ZLMediaKit代码根目录并打开]
+image
+
+如果你是vs2017以下版本，你需要使用cmake-gui生成vs工程然后编译：
+
+1 进入ZLMediaKit目录执行 git submodule update --init 以下载ZLToolKit的代码
+2 使用cmake-gui打开工程并生成vs工程文件.
+3 找到工程文件(ZLMediaKit.sln),双击用vs2017打开.
+4 选择编译Release 版本.
+5 找到目标文件并运行测试用例.
+同时，Windows编译也可以参考[这里](https://github.com/ZLMediaKit/ZLMediaKit/wiki/Windows-%E7%89%88%E7%BC%96%E8%AF%91%E8%AF%B4%E6%98%8E)
+
+如果你要编译Android版本，你可以自己在Android Studio中打开Android目录。
+
+如果你要编译ios版本，可以生成xcode工程然后编译c api的静态库;另外，你可以参考此[文档](https://www.jianshu.com/p/44c21296add5)
+
+cd ZLMediaKit
+mkdir -p build
+cd build
+# 生成Xcode工程，工程文件在build目录下
+cmake .. -G Xcode -DCMAKE_TOOLCHAIN_FILE=../cmake/ios.toolchain.cmake  -DPLATFORM=OS64COMBINED
+7、运行
+ZLMediaKit工程主要生成3种二进制目标文件，他们的生成的路径在release目录下，这些目标文件主要分为：
+
+MediaServer进程
+
+这是ZLMediaKit作为服务器的主进程，该进程可以在免去开发的情况下直接作为测试流媒体服务器使用，如果你需要更复杂的业务逻辑，可以通过[Web HOOK](https://github.com/zlmediakit/ZLMediaKit/wiki/MediaServer%E6%94%AF%E6%8C%81%E7%9A%84HTTP-HOOK-API)和[RESTful API](https://github.com/zlmediakit/ZLMediaKit/wiki/MediaServer%E6%94%AF%E6%8C%81%E7%9A%84HTTP-API)实现,同时你可以通过[配置文件](https://github.com/zlmediakit/ZLMediaKit/wiki/%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6%E8%AF%A6%E8%A7%A3)控制其参数。
+
+在linux下启动：
+
+cd ZLMediaKit/release/linux/Debug
+#通过-h可以了解启动参数
+./MediaServer -h
+#以守护进程模式启动
+./MediaServer -d &
+在macos下启动：
+
+目标文件目录在ZLMediaKit/mac/Debug,其他操作完全一致。
+
+在window下启动：
+
+1 进入ZLMediaKit/release/windows/Debug目录
+2 双击MediaServer启动
+3 你也可以在cmd或powershell中启动，通过MediaServer -h了解启动参数
+c api 的SDK
+
+ZLMediaKit也提供c的api二次开发sdk库，头文件在ZLMediaKit/api/include,库文件为：
+
+linux下：
+
+ZLMediaKit/release/linux/Debug/libmk_api.so
+macOS下:
+
+ZLMediaKit/release/linux/mac/libmk_api.dylib
+windows下:
+
+ZLMediaKit/release/windows/Debug/mk_api.dll
+ZLMediaKit/release/windows/Debug/mk_api.lib
+SDK头文件有详细的注释，一般足够二次开发使用。
+
+以test_开头的测试程序
+
+相关代码在ZLMediaKit/tests目录下，你可以对照代码启动测试进程。
+
+8、测试
+请参考[此文章](https://github.com/xiongziliang/ZLMediaKit/wiki/ZLMediaKit%E6%8E%A8%E6%B5%81%E6%B5%8B%E8%AF%95)完成推流播放测试
